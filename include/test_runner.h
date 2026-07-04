@@ -9,18 +9,7 @@ typedef struct TestResult {
   bool failed;
 } TestResult;
 
-typedef struct AssertionFailure {
-  const char* group;
-  const char* test;
-  const char* code;
-  char* expected;
-  char* received;
-  char* diff;
-} AssertionFailure;
-
 typedef ArrayList(TestResult) TestResultArray;
-
-typedef ArrayList(AssertionFailure) AssertionFailureArray;
 
 typedef struct TestGroup {
   const char* name;
@@ -31,16 +20,60 @@ typedef struct TestGroup {
 
 typedef ArrayList(TestGroup) TestGroupArray;
 
+typedef enum FailureKind {
+  KindAssertionFailure,
+  KindTimeoutFailure,
+  KindCompilationFailure,
+  KindSanitizerFailure,
+  KindUnknownFailure
+} FailureKind;
+
+typedef struct AssertionFailure {
+  char* expected;
+  char* received;
+  char* diff;
+} AssertionFailure;
+
+typedef struct TimeoutFailure {
+  char* timeout;
+} TimeoutFailure;
+
+typedef struct CompilationFailure {
+  char* log;
+} CompilationFailure;
+
+typedef struct SanitizerFailure {
+  enum { Address, UndefinedBehavior } kind;
+  char* log;
+} SanitizerFailure;
+
+typedef struct Failure {
+  const char* group;
+  const char* test;
+  const char* code;
+  FailureKind kind;
+  union {
+    AssertionFailure assertion;
+    TimeoutFailure timeout;
+    CompilationFailure compilation;
+    SanitizerFailure sanitizer;
+  };
+} Failure;
+
+typedef ArrayList(Failure) FailureArray;
+
 typedef struct TestContext {
   const char* const module;
   TestGroupArray groups;
-  AssertionFailureArray failures;
+  FailureArray failures;
 } TestContext;
 
 typedef void (*TestFn)(TestContext* ctx);
 
-typedef ArrayList(TestFn) TestFnArray;
+void run_tests(const char* module, TestFn* test_fns);
 
-void run_tests(const char* module, TestFnArray test_fns);
+typedef enum ErrorKind { ASanError, UBSanError, UnknownError } ErrorKind;
+
+ErrorKind clean_error_msg(char** err, char* msg);
 
 #endif
