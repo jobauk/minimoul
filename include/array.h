@@ -41,7 +41,8 @@
     free(arr.data);            \
   } while (0)
 
-#define foreach(el, arr) \
-  for (__typeof__((arr).data) el = (arr).data; el < arr.data + arr.len; el++)
+#define foreach(el, arr)                       \
+  for (__typeof__((arr).data) el = (arr).data; \
+       arr.data && el < arr.data + arr.len; el++)
 
 #endif
