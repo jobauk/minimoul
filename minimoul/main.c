@@ -326,10 +326,9 @@ void compile_dylib(const char* outdir,
           char* include_lib;
           char* include_test_runner;
           asprintf(&outfile, "%s/%s.so", outdir, exercise->name);
-          asprintf(&process_c, "%s/lib/process.c", pfiles_dir);
-          asprintf(&test_runner_c, "%s/test_runner/test_runner.c", pfiles_dir);
-          asprintf(&include_lib, "-I%s/lib", pfiles_dir);
-          asprintf(&include_test_runner, "-I%s/test_runner", pfiles_dir);
+          asprintf(&process_c, "%s/src/process.c", pfiles_dir);
+          asprintf(&test_runner_c, "%s/src/test_runner.c", pfiles_dir);
+          asprintf(&include_test_runner, "-I%s/include", pfiles_dir);
 
           arrpush(&args, CC);
           arrpushn(&args, base_compile_flags, ARRAY_LEN(base_compile_flags));
@@ -385,6 +384,10 @@ void compile_dylib(const char* outdir,
   }
 }
 
+#ifndef DATA_DIR
+#error "DATA_DIR must be defined"
+#endif
+
 int main(int argc, char** argv) {
   (void)argc;
 
@@ -392,9 +395,6 @@ int main(int argc, char** argv) {
 
   char* module_name = get_module_name(args);
   ExerciseArray exercises = get_exercises(module_name, args);
-
-  // printf("failures = %zu\n", exercises.len);
-  // FailureArray failures = test_compile(exercises);
 
   char template[] = "/tmp/minimoul.XXXX";
   char* tmpdir = mkdtemp(template);
@@ -404,21 +404,18 @@ int main(int argc, char** argv) {
     exit(EXIT_FAILURE);
   }
 
-  // if (failures.len) {
-  //   printf("failed to compile\n");
-  //   exit(EXIT_FAILURE);
-  // }
-
-  // if (failures.len)
-  //   create_main(tmpdir, module_name, (ExerciseArray)arrnew(), failures);
   create_main(tmpdir, module_name, exercises);
-  compile_dylib(tmpdir, "/Users/Job/source/codam/minimoul", module_name,
-                exercises);
+  compile_dylib(tmpdir, DATA_DIR, module_name, exercises);
 
   char* err;
   sandbox_execution(
       {
         StringArray args = arrnew();
+        char* test_runner_c;
+        char* include;
+
+        asprintf(&test_runner_c, "%s/src/test_runner.c", DATA_DIR);
+        asprintf(&include, "-I%s/include", DATA_DIR);
 
         chdir(tmpdir);
 
@@ -426,10 +423,8 @@ int main(int argc, char** argv) {
         arrpushn(&args, base_compile_flags, ARRAY_LEN(base_compile_flags));
 
         arrpush(&args, "__main__.c");
-        arrpush(&args,
-                "/Users/Job/source/codam/minimoul/test_runner/test_runner.c");
-        arrpush(&args, "-I/Users/Job/source/codam/minimoul/lib");
-        arrpush(&args, "-I/Users/Job/source/codam/minimoul/test_runner");
+        arrpush(&args, test_runner_c);
+        arrpush(&args, include);
         arrpush(&args, "-o");
         arrpush(&args, module_name);
         arrpush(&args, NULL);
@@ -444,9 +439,7 @@ int main(int argc, char** argv) {
 
   if (pid == 0) {
     chdir(tmpdir);
-
     execle(module_name, module_name, NULL, env);
-
     _exit(EXIT_FAILURE);
   }
 
