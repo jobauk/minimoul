@@ -19,5 +19,3 @@ mkdir "$HOME/.local/share/$APP_NAME/include"
 cp "$TMP_DIR"/{test_runner,lib}/*.c "$HOME/.local/share/$APP_NAME/src/"
 cp "$TMP_DIR"/{test_runner,lib}/*.h "$HOME/.local/share/$APP_NAME/include/"
 cp -r "$TMP_DIR/tests" "$HOME/.local/share/$APP_NAME/"
-
-ls -la $TMP_DIR/*
