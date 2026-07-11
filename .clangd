@@ -1,5 +1,12 @@
 # yaml-language-server: $schema=https://json.schemastore.org/clangd.json
 CompileFlags:
   Add:
-    [-xc, -Wall, -Wextra, -Werror, -I/Users/Job/source/codam/minimoul/include]
+    [
+      -xc,
+      -Wall,
+      -Wextra,
+      -Werror,
+      -I/Users/Job/source/codam/minimoul/test_runner,
+      -I/Users/Job/source/codam/minimoul/lib,
+    ]
   Compiler: gcc
