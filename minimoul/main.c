@@ -323,12 +323,11 @@ void compile_dylib(const char* outdir,
           char* outfile;
           char* process_c;
           char* test_runner_c;
-          char* include_lib;
-          char* include_test_runner;
+          char* include;
           asprintf(&outfile, "%s/%s.so", outdir, exercise->name);
           asprintf(&process_c, "%s/src/process.c", pfiles_dir);
           asprintf(&test_runner_c, "%s/src/test_runner.c", pfiles_dir);
-          asprintf(&include_test_runner, "-I%s/include", pfiles_dir);
+          asprintf(&include, "-I%s/include", pfiles_dir);
 
           arrpush(&args, CC);
           arrpushn(&args, base_compile_flags, ARRAY_LEN(base_compile_flags));
@@ -355,8 +354,7 @@ void compile_dylib(const char* outdir,
           arrpush(&args, "-include");
           arrpush(&args, "symbols.h");
 
-          arrpush(&args, include_lib);
-          arrpush(&args, include_test_runner);
+          arrpush(&args, include);
 
           arrpush(&args, "-o");
           arrpush(&args, outfile);
